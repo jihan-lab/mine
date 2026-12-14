@@ -1,61 +1,77 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400"></a></p>
+# Mine: Multi-vendor Web Store
 
-<p align="center">
-<a href="https://travis-ci.org/laravel/framework"><img src="https://travis-ci.org/laravel/framework.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://poser.pugx.org/laravel/framework/d/total.svg" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://poser.pugx.org/laravel/framework/v/stable.svg" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://poser.pugx.org/laravel/framework/license.svg" alt="License"></a>
-</p>
+![Laravel](https://img.shields.io/badge/Laravel-7-FF2D20?logo=laravel&logoColor=white)
+![PHP](https://img.shields.io/badge/PHP-7.2+-777BB4?logo=php&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-4479A1?logo=mysql&logoColor=white)
+![Vue.js](https://img.shields.io/badge/Vue.js-4FC08D?logo=vuedotjs&logoColor=white)
 
-## About Laravel
+A multi-vendor marketplace built with **Laravel 7**. Users can buy products, open their own store and sell. Payments go through the **Midtrans** payment gateway, and administrators manage the catalogue from an admin panel.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+> I built this in August–September 2021 while following a Laravel course, to learn a complete e-commerce flow: auth, roles, cart, checkout with a payment gateway, and dashboards.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Features
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+**Shoppers**
+- Browse products by category and view product details with an image gallery
+- Cart, and checkout with a shipping address. Province → city are cascading dropdowns, loaded with Vue.js + axios from an internal API backed by Indonesian region data
+- Online payment: checkout creates a **Midtrans Snap** transaction and redirects the buyer to the payment page
 
-## Learning Laravel
+**Sellers** (user dashboard)
+- Create and edit products and upload product photos
+- View incoming transactions and update their status and tracking details
+- Store settings and account details
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+**Admins** (`/admin`, protected by an `IsAdmin` middleware)
+- CRUD for categories, users, products and product galleries
+- Server-side tables with Yajra DataTables
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains over 1500 video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Tech stack
 
-## Laravel Sponsors
+| Layer     | Tools                                                             |
+| --------- | ----------------------------------------------------------------- |
+| Backend   | Laravel 7, Eloquent ORM, Laravel UI auth                          |
+| Database  | MySQL, Laravel migrations, `azishapidin/indoregion` seeders       |
+| Frontend  | Blade templates, Bootstrap, Vue.js + axios (cart/checkout)        |
+| Payments  | `midtrans/midtrans-php` (Snap)                                    |
+| Admin     | `yajra/laravel-datatables-oracle`                                 |
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the Laravel [Patreon page](https://patreon.com/taylorotwell).
+## Getting started
 
-### Premium Partners
+Requires PHP 7.2+ (8.0 supported), Composer, Node.js and MySQL.
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Cubet Techno Labs](https://cubettech.com)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[Many](https://www.many.co.uk)**
-- **[Webdock, Fast VPS Hosting](https://www.webdock.io/en)**
-- **[DevSquad](https://devsquad.com)**
-- **[OP.GG](https://op.gg)**
+```bash
+composer install
+npm install && npm run dev
+cp .env.example .env
+php artisan key:generate
+# set DB_* and MIDTRANS_SERVER_KEY / MIDTRANS_CLIENT_KEY (sandbox keys) in .env
 
-## Contributing
+php artisan migrate
+php artisan db:seed --class=IndoRegionSeeder   # Indonesian provinces → villages
+php artisan storage:link
+php artisan serve
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+To get admin access, register a user and set `roles` to `ADMIN` for that row in the `users` table.
 
-## Code of Conduct
+For local payments, use Midtrans **sandbox** keys and set `MIDTRANS_IS_PRODUCTION=false`.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Project structure
 
-## Security Vulnerabilities
+```
+app/
+├── Http/Controllers/
+│   ├── Admin/            admin CRUD (categories, users, products, galleries)
+│   ├── API/              region lookup endpoints used by the checkout form
+│   ├── Checkout…         Midtrans Snap checkout
+│   └── Dashboard…        seller dashboard (products, transactions, settings)
+├── Http/Middleware/IsAdmin.php
+└── *.php                 Eloquent models: Product, Category, Cart, Transaction, …
+routes/web.php            storefront, seller dashboard and /admin routes
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Known gaps / what I'd do next
 
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+- **Payment notifications**: the `/checkout/callback` route exists, but the handler is still empty, so transactions aren't marked paid automatically. Next step: verify the Midtrans signature and update `transaction_status`.
+- Replace `$request->all()` mass updates with validated form requests
+- Upgrade to a supported Laravel version, add feature tests and a Docker setup
